@@ -87,8 +87,13 @@ async function validateLocal() {
       }
     }
   }
-  if (tiers.Core!==760 || tiers.Excellence!==553 || tiers.Safety!==15) throw new Error('Rubric count mismatch.');
-  const expected={GA:127,RA:166,UP:72,EF:186,PV:139,DS:70}; for (const key of Object.keys(expected)) if(capabilities[key]!==expected[key]) throw new Error('Core capability count mismatch.');
+  const counts = {
+    '760,553,15': {GA:127, RA:166, UP:72, EF:186, PV:139, DS:70},
+    '750,544,52': {GA:127, RA:163, UP:72, EF:183, PV:135, DS:70},
+  };
+  const expected = counts[[tiers.Core, tiers.Excellence, tiers.Safety].join(',')];
+  if (!expected) throw new Error('Rubric count mismatch.');
+  for (const key of Object.keys(expected)) if (capabilities[key] !== expected[key]) throw new Error('Core capability count mismatch.');
   return {tiers};
 }
 async function loadData(data) { dataset=data; if (!Array.isArray(dataset) || !dataset.length) throw new Error('Select the benchmark data JSON.'); $('case-count').textContent=dataset.length; $('rubric-count').textContent=dataset.reduce((count,item)=>count+item.rubrics.length,0).toLocaleString('en-US'); selectCase(dataset[0].query_id); await validate(); }

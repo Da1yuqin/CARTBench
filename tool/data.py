@@ -9,6 +9,10 @@ import re
 ROOT = Path(__file__).resolve().parent.parent
 STATUSES = {'pass', 'fail', 'unresolved', 'not_applicable'}
 CAPABILITIES = {'GA': 127, 'RA': 166, 'UP': 72, 'EF': 186, 'PV': 139, 'DS': 70}
+TIER_COUNTS = {
+    (760, 553, 15): CAPABILITIES,
+    (750, 544, 52): {**CAPABILITIES, 'RA': 163, 'EF': 183, 'PV': 135},
+}
 
 
 def fingerprint(value):
@@ -124,9 +128,12 @@ def validate_dataset(cases):
                 capabilities[capability] += 1
             elif 'core_capability' in rubric:
                 raise ValueError('Only Core rubrics may carry a Core capability.')
-    if counts != Counter({'Core': 760, 'Excellence': 553, 'Safety': 15}):
+    expected_capabilities = TIER_COUNTS.get(
+        (counts['Core'], counts['Excellence'], counts['Safety'])
+    )
+    if expected_capabilities is None:
         raise ValueError('Dataset rubric counts do not match the benchmark.')
-    if capabilities != Counter(CAPABILITIES):
+    if capabilities != Counter(expected_capabilities):
         raise ValueError('Core capability mapping does not match the benchmark.')
     return {'cases': len(cases), 'rubrics': len(rubric_ids), 'tiers': dict(counts),
             'core_capabilities': dict(capabilities)}

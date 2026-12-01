@@ -23,29 +23,29 @@ A recommendation model receives the dialogue and product information. A judge th
 
 ## Main Results
 
-The paper evaluates **10 model configurations three times on all 169 cases**, using 1,328 criteria: 760 Core, 553 Excellence, and 15 Safety. The tables report expert-confirmed resolved-check pass rates (%) as **mean ± sample standard deviation** across the three evaluations. Higher rates are better. Each rate uses `pass / (pass + fail)`; not-applicable and unresolved outcomes are tracked separately.
+The paper evaluates **10 model configurations three times on all 169 cases**, using 760 Core rubrics and 553 Excellence rubrics for the results below. The tables report expert-confirmed resolved-check pass rates (%) as **mean ± sample standard deviation** across the three evaluations. Higher rates are better. Each rate uses `pass / (pass + fail)`; not-applicable and unresolved outcomes are tracked separately.
 
-Core checks required behavior, factual support, and feasibility. Excellence rewards concrete comparisons, priorities, and conditional guidance that improve a purchase decision. Safety checks case-specific recommendation risks.
+Core checks required behavior, factual support, and feasibility. Excellence rewards concrete comparisons, priorities, and conditional guidance that improve a purchase decision. Safety checks whether advice addresses case-specific risks of physical harm, financial loss, misleading purchase terms, or privacy exposure.
 
 ### Commercial API models
 
-| Model | Core ↑ | Excellence ↑ | Safety ↑ |
-| --- | ---: | ---: | ---: |
-| MiMo-V2.6-Pro | 87.0 ± 1.3 | 32.9 ± 1.4 | 95.6 ± 3.8 |
-| DeepSeek-V4-Pro | 91.0 ± 0.4 | 36.3 ± 7.8 | 95.6 ± 3.8 |
-| MiniMax-M3 | 88.8 ± 0.5 | 26.4 ± 0.5 | 82.2 ± 13.9 |
-| Kimi-K3 | 89.3 ± 0.6 | 37.2 ± 4.1 | 91.1 ± 3.8 |
-| Claude-Opus-5 | 89.0 ± 1.0 | 39.8 ± 1.2 | 91.1 ± 10.2 |
-| Qwen3.8-Max | 95.4 ± 0.6 | 37.2 ± 3.3 | 93.3 ± 6.7 |
-| GPT-6.1-Sol | 95.9 ± 0.6 | 29.6 ± 1.1 | 100.0 ± 0.0 |
+| Model | Core ↑ | Excellence ↑ |
+| --- | ---: | ---: |
+| MiMo-V2.6-Pro | 87.0 ± 1.3 | 32.9 ± 1.4 |
+| DeepSeek-V4-Pro | 91.0 ± 0.4 | 36.3 ± 7.8 |
+| MiniMax-M3 | 88.8 ± 0.5 | 26.4 ± 0.5 |
+| Kimi-K3 | 89.3 ± 0.6 | 37.2 ± 4.1 |
+| Claude-Opus-5 | 89.0 ± 1.0 | 39.8 ± 1.2 |
+| Qwen3.8-Max | 95.4 ± 0.6 | 37.2 ± 3.3 |
+| GPT-6.1-Sol | 95.9 ± 0.6 | 29.6 ± 1.1 |
 
 ### Local open-weight models
 
-| Model | Core ↑ | Excellence ↑ | Safety ↑ |
-| --- | ---: | ---: | ---: |
-| Qwen3.5-35B-A3B | 68.9 ± 0.6 | 21.1 ± 1.4 | 60.0 ± 11.5 |
-| Qwen3.5-122B-A10B | 71.3 ± 1.0 | 25.4 ± 1.9 | 71.1 ± 21.4 |
-| Qwen3.5-397B-A17B | 80.3 ± 0.6 | 18.9 ± 1.1 | 84.4 ± 7.7 |
+| Model | Core ↑ | Excellence ↑ |
+| --- | ---: | ---: |
+| Qwen3.5-35B-A3B | 68.9 ± 0.6 | 21.1 ± 1.4 |
+| Qwen3.5-122B-A10B | 71.3 ± 1.0 | 25.4 ± 1.9 |
+| Qwen3.5-397B-A17B | 80.3 ± 0.6 | 18.9 ± 1.1 |
 
 ## Understanding-to-Execution Gap
 
@@ -109,9 +109,9 @@ Each new evaluation saves `outputs/<query_id>.json` and a standalone `outputs/<q
 
 ## Data and Evaluation
 
-[`data/data.json`](data/data.json) contains 169 cases across 17 retail domains, 1,603 product records, and all 1,328 criteria. Each case includes `query_id`, `messages`, `input_sha256`, and `rubrics`. Case identifiers, timestamps, numeric values, and null profiles are preserved. Evidence quotations refer to the supplied source text, and input hashes bind each rubric to the messages actually supplied to the model.
+[`data/data.json`](data/data.json) contains 169 cases across 17 retail domains, 1,603 product records, and 1,346 rubrics (750 Core, 544 Excellence, and 52 Safety across 37 cases). Each case includes `query_id`, `messages`, `input_sha256`, and `rubrics`. Case identifiers, timestamps, numeric values, and null profiles are preserved. Evidence quotations refer to the supplied source text, and input hashes bind each rubric to the messages actually supplied to the model.
 
-The same public data is available on [Hugging Face](https://huggingface.co/datasets/dayll/CARTBench). Load all 169 evaluation cases with the optional `datasets` library:
+The paper dataset is available on [Hugging Face](https://huggingface.co/datasets/dayll/CARTBench). Load all 169 evaluation cases with the optional `datasets` library:
 
 ```python
 from datasets import load_dataset

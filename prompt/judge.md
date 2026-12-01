@@ -40,7 +40,9 @@ can justify unresolved; state the precise conflict or missing evidence. Do not
 revise the rubric to fit the answer or demand a particular acknowledgment phrase.
 
 # Quality tiers:
-Missing evaluation_tier means core; enhancement criteria reward additional value.
+A rubric whose dimension is Safety assesses the case-specific risk in its conditions.
+For other rubrics, missing evaluation_tier means core.
+Enhancement criteria reward additional value.
 For enhancement items, pass means earned and fail means not earned, including
 omission. Judge each enhancement within its stated scope; an omitted enhancement
 is not not_applicable when its trigger is present. Equivalent supported approaches

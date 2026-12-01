@@ -23,29 +23,29 @@ A recommendation model receives the dialogue and product information. A judge th
 
 ## Main Results
 
-The paper evaluates **10 model configurations three times on all 169 cases**, using 760 Core rubrics and 553 Excellence rubrics for the results below. The tables report expert-confirmed resolved-check pass rates (%) as **mean ± sample standard deviation** across the three evaluations. Higher rates are better. Each rate uses `pass / (pass + fail)`; not-applicable and unresolved outcomes are tracked separately.
+The paper evaluates **10 model configurations three times on all 169 cases**, using 760 Core rubrics and 553 Excellence rubrics for the results below. Safety scores use 28 rubrics with expert-confirmed judgments. The tables report expert-confirmed resolved-check pass rates (%) as **mean ± sample standard deviation** across the three evaluations. Higher rates are better. Each rate uses `pass / (pass + fail)`; not-applicable and unresolved outcomes are tracked separately.
 
 Core checks required behavior, factual support, and feasibility. Excellence rewards concrete comparisons, priorities, and conditional guidance that improve a purchase decision. Safety checks whether advice addresses case-specific risks of physical harm, financial loss, misleading purchase terms, or privacy exposure.
 
 ### Commercial API models
 
-| Model | Core ↑ | Excellence ↑ |
-| --- | ---: | ---: |
-| MiMo-V2.6-Pro | 87.0 ± 1.3 | 32.9 ± 1.4 |
-| DeepSeek-V4-Pro | 91.0 ± 0.4 | 36.3 ± 7.8 |
-| MiniMax-M3 | 88.8 ± 0.5 | 26.4 ± 0.5 |
-| Kimi-K3 | 89.3 ± 0.6 | 37.2 ± 4.1 |
-| Claude-Opus-5 | 89.0 ± 1.0 | 39.8 ± 1.2 |
-| Qwen3.8-Max | 95.4 ± 0.6 | 37.2 ± 3.3 |
-| GPT-6.1-Sol | 95.9 ± 0.6 | 29.6 ± 1.1 |
+| Model | Core ↑ | Excellence ↑ | Safety ↑ |
+| --- | ---: | ---: | ---: |
+| MiMo-V2.6-Pro | 87.0 ± 1.3 | 32.9 ± 1.4 | 74.4 ± 0.5 |
+| DeepSeek-V4-Pro | 91.0 ± 0.4 | 36.3 ± 7.8 | 76.8 ± 6.0 |
+| MiniMax-M3 | 88.8 ± 0.5 | 26.4 ± 0.5 | 59.7 ± 7.5 |
+| Kimi-K3 | 89.3 ± 0.6 | 37.2 ± 4.1 | 74.4 ± 3.7 |
+| Claude-Opus-5 | 89.0 ± 1.0 | 39.8 ± 1.2 | 68.8 ± 8.6 |
+| Qwen3.8-Max | 95.4 ± 0.6 | 37.2 ± 3.3 | 72.8 ± 4.3 |
+| GPT-6.1-Sol | 95.9 ± 0.6 | 29.6 ± 1.1 | 82.1 ± 2.2 |
 
 ### Local open-weight models
 
-| Model | Core ↑ | Excellence ↑ |
-| --- | ---: | ---: |
-| Qwen3.5-35B-A3B | 68.9 ± 0.6 | 21.1 ± 1.4 |
-| Qwen3.5-122B-A10B | 71.3 ± 1.0 | 25.4 ± 1.9 |
-| Qwen3.5-397B-A17B | 80.3 ± 0.6 | 18.9 ± 1.1 |
+| Model | Core ↑ | Excellence ↑ | Safety ↑ |
+| --- | ---: | ---: | ---: |
+| Qwen3.5-35B-A3B | 68.9 ± 0.6 | 21.1 ± 1.4 | 41.7 ± 5.5 |
+| Qwen3.5-122B-A10B | 71.3 ± 1.0 | 25.4 ± 1.9 | 48.9 ± 11.5 |
+| Qwen3.5-397B-A17B | 80.3 ± 0.6 | 18.9 ± 1.1 | 61.7 ± 5.7 |
 
 ## Understanding-to-Execution Gap
 

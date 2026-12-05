@@ -18,8 +18,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const tierNames = {core: 'Core', enhancement: 'Excellence', safety: 'Safety'};
-const rubricFields = ['rubric_id', 'evaluation_tier', 'criterion', 'pass_condition', 'fail_condition', 'source_spans', 'applicability', 'unresolved_condition', 'acceptable_alternatives', 'evidence_requirement'];
-const rubricOptionalFields = ['core_capability', 'non_overlap_boundary'];
+const rubricFields = ['rubric_id', 'evaluation_tier', 'criterion', 'pass_condition', 'fail_condition', 'source_spans', 'applicability', 'acceptable_alternatives'];
+const rubricOptionalFields = ['core_capability', 'non_overlap_boundary', 'unresolved_condition', 'evidence_requirement'];
 let dataset = [], selectedId = '', activeTier = 'Core', localMode = false;
 function element(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
 function decode(message) { try { return JSON.parse(message.content); } catch (_) { return message.content; } }

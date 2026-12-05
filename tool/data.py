@@ -15,9 +15,9 @@ TIER_COUNTS = {
 }
 TIER_NAMES = {'core': 'Core', 'enhancement': 'Excellence', 'safety': 'Safety'}
 RUBRIC_FIELDS = {'rubric_id', 'evaluation_tier', 'criterion', 'pass_condition',
-                 'fail_condition', 'source_spans', 'applicability',
-                 'unresolved_condition', 'acceptable_alternatives', 'evidence_requirement'}
+                 'fail_condition', 'source_spans', 'applicability', 'acceptable_alternatives'}
 RUBRIC_ALLOWED_FIELDS = RUBRIC_FIELDS | {'core_capability', 'non_overlap_boundary'}
+RUBRIC_LEGACY_POLICY_FIELDS = {'unresolved_condition', 'evidence_requirement'}
 
 
 def fingerprint(value):
@@ -110,10 +110,10 @@ def validate_dataset(cases):
             legacy = 'dimension' in rubric
             required = RUBRIC_FIELDS
             if legacy:
-                required = required - {'evaluation_tier', 'evidence_requirement'}
+                required = (required - {'evaluation_tier'}) | {'unresolved_condition'}
             if not required <= rubric.keys():
                 raise ValueError('Incomplete rubric contract.')
-            if not legacy and not rubric.keys() <= RUBRIC_ALLOWED_FIELDS:
+            if not legacy and not rubric.keys() <= RUBRIC_ALLOWED_FIELDS | RUBRIC_LEGACY_POLICY_FIELDS:
                 raise ValueError('Unexpected rubric fields.')
             rubric_id = rubric['rubric_id']
             if (not isinstance(rubric_id, str) or rubric_id in rubric_ids

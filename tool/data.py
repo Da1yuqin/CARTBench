@@ -13,6 +13,11 @@ TIER_COUNTS = {
     (760, 553, 15): CAPABILITIES,
     (750, 544, 52): {**CAPABILITIES, 'RA': 163, 'EF': 183, 'PV': 135},
 }
+TIER_NAMES = {'core': 'Core', 'enhancement': 'Excellence', 'safety': 'Safety'}
+RUBRIC_FIELDS = {'rubric_id', 'evaluation_tier', 'criterion', 'pass_condition',
+                 'fail_condition', 'source_spans', 'applicability',
+                 'unresolved_condition', 'acceptable_alternatives', 'evidence_requirement'}
+RUBRIC_ALLOWED_FIELDS = RUBRIC_FIELDS | {'core_capability', 'non_overlap_boundary'}
 
 
 def fingerprint(value):
@@ -63,10 +68,13 @@ def validate_span(messages, span):
     if not isinstance(quote, str) or not quote or quote not in source_text(messages, span):
         raise ValueError('Evidence quotes must occur verbatim in the specified source.')
 
+def tier_key(rubric):
+    if rubric.get('dimension') == 'Safety':
+        return 'safety'
+    return rubric.get('evaluation_tier', 'core')
+
 def tier(rubric):
-    if rubric['dimension'] == 'Safety':
-        return 'Safety'
-    return 'Excellence' if rubric.get('evaluation_tier', 'core') == 'enhancement' else 'Core'
+    return TIER_NAMES[tier_key(rubric)]
 
 def validate_dataset(cases):
     if not isinstance(cases, list) or len(cases) != 169:
@@ -99,18 +107,23 @@ def validate_dataset(cases):
         if fingerprint(messages) != case['input_sha256']:
             raise ValueError('Input hash does not match the supplied messages.')
         for rubric in case['rubrics']:
-            required = {'rubric_id', 'dimension', 'criterion', 'pass_condition', 'fail_condition',
-                        'source_spans', 'applicability', 'unresolved_condition',
-                        'acceptable_alternatives', 'bound_input_sha256'}
+            legacy = 'dimension' in rubric
+            required = RUBRIC_FIELDS
+            if legacy:
+                required = required - {'evaluation_tier', 'evidence_requirement'}
             if not required <= rubric.keys():
                 raise ValueError('Incomplete rubric contract.')
+            if not legacy and not rubric.keys() <= RUBRIC_ALLOWED_FIELDS:
+                raise ValueError('Unexpected rubric fields.')
             rubric_id = rubric['rubric_id']
-            if not isinstance(rubric_id, str) or rubric_id in rubric_ids:
-                raise ValueError('Rubric identifiers must be unique strings.')
+            if (not isinstance(rubric_id, str) or rubric_id in rubric_ids
+                    or not rubric_id.startswith(case_id + '-')):
+                raise ValueError('Rubric identifiers must be unique and match their case.')
             rubric_ids.add(rubric_id)
-            if rubric['bound_input_sha256'] != case['input_sha256']:
+            if legacy and rubric.get('bound_input_sha256') != case['input_sha256']:
                 raise ValueError('Rubric binding differs from the case input hash.')
-            if rubric.get('evaluation_tier', 'core') not in {'core', 'enhancement'}:
+            evaluation_tier = tier_key(rubric)
+            if not isinstance(evaluation_tier, str) or evaluation_tier not in TIER_NAMES:
                 raise ValueError('Unknown evaluation tier.')
             for field in ('criterion', 'pass_condition', 'fail_condition'):
                 if not isinstance(rubric[field], str) or not rubric[field]:
@@ -142,6 +155,10 @@ def prepare_case(case):
     case = deepcopy(case)
     case['messages'][0]['content'] = agent_prompt()
     case['input_sha256'] = fingerprint(case['messages'])
-    for rubric in case['rubrics']:
-        rubric['bound_input_sha256'] = case['input_sha256']
+    case['rubrics'] = [
+        {**{key: value for key, value in rubric.items()
+            if key in RUBRIC_ALLOWED_FIELDS},
+         'evaluation_tier': tier_key(rubric)}
+        for rubric in case['rubrics']
+    ]
     return case

@@ -111,7 +111,7 @@ Each new evaluation saves `outputs/<query_id>.json` and a standalone `outputs/<q
 
 ## Data and Evaluation
 
-[`data/data.json`](data/data.json) contains 169 cases across 17 retail domains, 1,603 product records, and 1,346 rubrics (750 Core, 544 Excellence, and 52 Safety across 37 cases). Each case includes `query_id`, `messages`, `input_sha256`, and `rubrics`. Case identifiers, timestamps, numeric values, and null profiles are preserved. Evidence quotations refer to the supplied source text, and input hashes bind each rubric to the messages actually supplied to the model.
+[`data/data.json`](data/data.json) contains 169 cases across 17 retail domains, 1,603 product records, and 1,346 rubrics (750 Core, 544 Excellence, and 52 Safety across 37 cases). Each case includes `query_id`, `messages`, `input_sha256`, and `rubrics`. Each rubric declares its `evaluation_tier`, the scoring conditions, and the applicable evidence. Core rubrics also identify their `core_capability`. Case hashes verify the supplied messages, and evidence quotations refer to the supplied source text.
 
 The original 1,328-rubric paper dataset is available on [Hugging Face](https://huggingface.co/datasets/dayll/CARTBench). Load its 169 evaluation cases with the optional `datasets` library. Use the GitHub data file above to evaluate the expanded 52-rubric Safety set.
 

@@ -17,11 +17,14 @@
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
+const tierNames = {core: 'Core', enhancement: 'Excellence', safety: 'Safety'};
+const rubricFields = ['rubric_id', 'evaluation_tier', 'criterion', 'pass_condition', 'fail_condition', 'source_spans', 'applicability', 'unresolved_condition', 'acceptable_alternatives', 'evidence_requirement'];
+const rubricOptionalFields = ['core_capability', 'non_overlap_boundary'];
 let dataset = [], selectedId = '', activeTier = 'Core', localMode = false;
 function element(tag, text, className) { const node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
 function decode(message) { try { return JSON.parse(message.content); } catch (_) { return message.content; } }
 function current(caseData) { return decode(caseData.messages[caseData.messages.length - 1]); }
-function rubricTier(rubric) { return rubric.dimension === 'Safety' ? 'Safety' : rubric.evaluation_tier === 'enhancement' ? 'Excellence' : 'Core'; }
+function rubricTier(rubric) { return tierNames[rubric.dimension === 'Safety' ? 'safety' : rubric.evaluation_tier ?? 'core']; }
 function details(title, value) { const node = element('details'); node.append(element('summary', title), element('pre', typeof value === 'string' ? value : JSON.stringify(value, null, 2))); return node; }
 function field(parent, name, value) { if (value === undefined || value === null || value === '') return; parent.append(element('div', name, 'field-name'), element('div', typeof value === 'string' ? value : JSON.stringify(value, null, 2), 'text')); }
 function caseList() {
@@ -36,11 +39,11 @@ function showRubrics(item, container) {
   const rubrics = item.rubrics.filter(rubric => rubricTier(rubric) === activeTier); container.replaceChildren();
   if (!rubrics.length) container.append(element('p', 'This case has no criteria in this tier.', 'muted'));
   for (const rubric of rubrics) {
-    const block = element('article', undefined, 'rubric'); const heading = element('div', undefined, 'rubric-heading'); heading.append(element('strong', rubric.rubric_id), element('span', rubric.dimension, 'badge')); if (rubric.core_capability) heading.append(element('span', rubric.core_capability, 'badge')); block.append(heading);
+    const block = element('article', undefined, 'rubric'); const heading = element('div', undefined, 'rubric-heading'); heading.append(element('strong', rubric.rubric_id)); if (rubric.core_capability) heading.append(element('span', rubric.core_capability, 'badge')); block.append(heading);
     field(block, 'Criterion', rubric.criterion); field(block, 'Pass condition', rubric.pass_condition); field(block, 'Fail condition', rubric.fail_condition);
     const evidence = element('details'); evidence.append(element('summary', 'Source evidence and applicability'));
     for (const span of rubric.source_spans) { evidence.append(element('p', span.source === 'documents' ? `Product ${span.doc_id}` : span.source, 'muted'), element('blockquote', span.quote, 'text')); }
-    field(evidence, 'Applicability', rubric.applicability); field(evidence, 'Unresolved condition', rubric.unresolved_condition); field(evidence, 'Acceptable alternatives', rubric.acceptable_alternatives); field(evidence, 'Bound input SHA-256', rubric.bound_input_sha256); block.append(evidence); container.append(block);
+    field(evidence, 'Applicability', rubric.applicability); field(evidence, 'Unresolved condition', rubric.unresolved_condition); field(evidence, 'Acceptable alternatives', rubric.acceptable_alternatives); block.append(evidence); container.append(block);
   }
 }
 function selectCase(caseId) {
@@ -74,8 +77,15 @@ async function validateLocal() {
     const latest = current(item); if (!latest || !Array.isArray(latest.documents)) throw new Error('Missing product records.');
     if (latest.documents.some(doc=>['doc_id','title','content'].some(key=>typeof doc[key]!=='string'))) throw new Error('Invalid product schema.'); if (new Set(latest.documents.map(doc=>doc.doc_id)).size !== latest.documents.length) throw new Error('Duplicate product identifier.');
     for (const rubric of item.rubrics) {
-      if (typeof rubric.rubric_id!=='string' || !['core','enhancement'].includes(rubric.evaluation_tier || 'core') || !rubric.applicability || typeof rubric.applicability!=='object') throw new Error('Invalid rubric schema.'); if (rubricIds.has(rubric.rubric_id)) throw new Error('Duplicate rubric identifier.'); rubricIds.add(rubric.rubric_id);
-      if (rubric.bound_input_sha256 !== item.input_sha256) throw new Error('Rubric binding mismatch.');
+      if (typeof rubric.rubric_id !== 'string' || !rubric.rubric_id.startsWith(item.query_id + '-') || rubricIds.has(rubric.rubric_id)) throw new Error('Rubric identifiers must be unique and match their case.');
+      rubricIds.add(rubric.rubric_id);
+      if (!rubric.applicability || typeof rubric.applicability !== 'object') throw new Error('Invalid rubric applicability.');
+      if (Object.hasOwn(rubric, 'dimension')) {
+        if (rubric.bound_input_sha256 !== item.input_sha256) throw new Error('Rubric binding mismatch.');
+      } else if (rubricFields.some(key => !Object.hasOwn(rubric, key)) || Object.keys(rubric).some(key => !rubricFields.includes(key) && !rubricOptionalFields.includes(key))) {
+        throw new Error('Invalid rubric schema.');
+      }
+      if (!Object.hasOwn(tierNames, rubric.dimension === 'Safety' ? 'safety' : rubric.evaluation_tier ?? 'core')) throw new Error('Unknown evaluation tier.');
       const tier = rubricTier(rubric); tiers[tier]++; if(tier!=='Core' && 'core_capability' in rubric) throw new Error('Only Core criteria may carry Core capabilities.'); if (tier==='Core') { if (!(rubric.core_capability in capabilities)) throw new Error('Missing Core capability.'); capabilities[rubric.core_capability]++; }
       for (const key of ['criterion','pass_condition','fail_condition']) if (typeof rubric[key]!=='string' || !rubric[key]) throw new Error('Missing rubric condition.');
       if (!rubric.source_spans || !rubric.source_spans.length) throw new Error('Missing source evidence.');
